@@ -37,6 +37,15 @@ public class GeminiService {
     private final FileService fileService;
     private final ObjectMapper objectMapper;
 
+    /**
+     * 모든 Ollama 요청에 똑같이 넣는 값. 호출마다 num_ctx 가 다르면 서버가 모델을 다시 올린다.
+     * keep_alive 는 보내지 않는다(서버가 OLLAMA_KEEP_ALIVE=-1 이라 다른 값을 보내면 다시 올린다).
+     */
+    static final Map<String, Object> OLLAMA_FIXED = Map.of(
+            "think", false,
+            "stream", false,
+            "options", Map.of("num_ctx", 8192));
+
     private static final String GEMINI_API_URL = "https://generativelanguage.googleapis.com/v1/models/gemini-3.1-flash-lite:generateContent";
     private static final String API_KEY_HEADER = "x-goog-api-key";
     private static final String GENERIC_ERROR_MESSAGE = "AI 분석 중 문제가 생겼어요. 잠시 후 다시 시도해 주세요.";
@@ -190,9 +199,7 @@ public class GeminiService {
         body.put("model", llmModel);
         body.put("messages", List.of(message));
         body.put("format", schema);
-        body.put("think", false);
-        body.put("stream", false);
-        body.put("keep_alive", "30m");
+        body.putAll(OLLAMA_FIXED);
 
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_JSON);

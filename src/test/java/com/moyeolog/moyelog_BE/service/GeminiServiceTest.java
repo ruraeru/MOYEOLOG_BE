@@ -42,6 +42,9 @@ class GeminiServiceTest {
                 .andExpect(header("Authorization", "Bearer tok"))
                 .andExpect(jsonPath("$.model").value("qwen3.5:9b"))
                 .andExpect(jsonPath("$.stream").value(false))
+                .andExpect(jsonPath("$.think").value(false))
+                .andExpect(jsonPath("$.options.num_ctx").value(8192))
+                .andExpect(jsonPath("$.keep_alive").doesNotExist())
                 .andRespond(withSuccess(reply.getBytes(java.nio.charset.StandardCharsets.UTF_8), MediaType.APPLICATION_JSON));
 
         Memo memo = Memo.builder().id(UUID.randomUUID()).content("내일 회의").build();
